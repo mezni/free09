@@ -27,7 +27,6 @@ class Tenant(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-
     teams: Mapped[list["Team"]] = relationship(back_populates="tenant")
 
 
@@ -43,7 +42,6 @@ class Team(TimestampMixin, Base):
     slug: Mapped[str] = mapped_column(String(80), nullable=False)
     description: Mapped[str | None] = mapped_column(String(1000))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-
     tenant: Mapped["Tenant"] = relationship(back_populates="teams")
     memberships: Mapped[list["TeamMembership"]] = relationship(back_populates="team")
 
@@ -54,8 +52,8 @@ class User(TimestampMixin, Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     display_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    password_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-
     memberships: Mapped[list["TeamMembership"]] = relationship(back_populates="user")
 
 
@@ -72,6 +70,5 @@ class TeamMembership(TimestampMixin, Base):
     )
     role: Mapped[str] = mapped_column(String(40), nullable=False)
     status: Mapped[str] = mapped_column(String(24), default="active", nullable=False)
-
     team: Mapped["Team"] = relationship(back_populates="memberships")
     user: Mapped["User"] = relationship(back_populates="memberships")

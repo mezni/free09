@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     database_pool_timeout_seconds: int = 10
     database_pool_recycle_seconds: int = 1800
     sql_echo: bool = False
+    session_cookie_name: str = "eap_session"
+    csrf_cookie_name: str = "eap_csrf"
+    session_ttl_hours: int = 8
+    cookie_secure: bool = False
+    cookie_samesite: str = "strict"
 
 
 @lru_cache
