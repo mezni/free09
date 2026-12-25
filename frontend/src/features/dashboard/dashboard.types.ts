@@ -1,35 +1,14 @@
-export type ExecutionStatus = "succeeded" | "running" | "failed" | "queued";
-
-export interface DashboardMetrics {
-  publishedAgents: number;
-  totalExecutions: number;
-  successRate: number;
-  activeTeams: number;
-  executionsTrend: number;
-  successRateTrend: number;
-}
-
-export interface RecentExecution {
-  id: string;
-  agentName: string;
-  teamName: string;
-  status: ExecutionStatus;
-  startedAt: string;
-  duration: string;
-}
-
-export interface PopularAgent {
+export interface DashboardTeam {
   id: string;
   name: string;
-  category: string;
-  executions: number;
-  successRate: number;
+  slug: string;
+  role: string;
 }
 
-export interface ActivityItem {
-  id: string;
-  title: string;
-  description: string;
-  occurredAt: string;
-  kind: "published" | "execution" | "approval" | "policy";
+export interface DashboardSummary {
+  user_display_name: string;
+  active_team_count: number;
+  active_membership_count: number;
+  teams: DashboardTeam[];
+  unavailable_modules: string[];
 }
