@@ -1,10 +1,10 @@
-# Enterprise Agent Platform — MVP1-04
+# Enterprise Agent Platform — MVP1-05
 
-This archive contains the Agent Catalog UI feature. It builds on MVP1-02 shared UI components and does not include a standalone app.
+This archive contains the Executions UI feature. It builds on MVP1-02 shared UI components and is not a standalone application.
 
 ## Integrate
-1. Copy `frontend/src/features/catalog/` into the same path in your repository.
-2. Connect `/catalog` in the existing application navigation to `AgentCatalogPage`.
+1. Copy `frontend/src/features/executions/` into the same path in your repository.
+2. Connect `/executions` to `ExecutionsPage` in the existing navigation/page switch.
 3. Run `npm run build` from `frontend/`.
 
-The page uses `Badge`, `Card`, and `PageHeader` from MVP1-02. No API, authentication, authorization, publishing, or invocation is implemented. Demo records are explicitly labeled.
+Requires shared `Badge`, `Card`, and `PageHeader` components from MVP1-02. No live execution API, runtime action, cancellation, or retry is implemented. All records are static demo fixtures.
