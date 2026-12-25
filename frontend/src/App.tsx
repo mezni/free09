@@ -4,6 +4,7 @@ import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { PlaceholderPage } from "./features/placeholders/PlaceholderPage";
 import "./styles/tokens.css";
 import "./styles/globals.css";
+import "./features/dashboard/dashboard.css";
 
 const pages: Record<string, { title: string; description: string; phase: string }> = {
   "/agents": { title: "Agent Catalog", description: "Discover and explore agents available to your organization.", phase: "MVP 1" },
