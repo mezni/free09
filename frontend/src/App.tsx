@@ -1,38 +1,35 @@
-import { Activity, Bot, Boxes, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { useState } from "react";
+import { AppShell } from "./layouts/AppShell";
+import { DashboardPage } from "./features/dashboard/DashboardPage";
+import { PlaceholderPage } from "./features/placeholders/PlaceholderPage";
+import "./styles/tokens.css";
+import "./styles/globals.css";
 
-const nav = [
-  { label: "Overview", icon: LayoutDashboard, active: true },
-  { label: "Agent Catalog", icon: Bot },
-  { label: "Executions", icon: Activity },
-  { label: "Teams", icon: Users },
-  { label: "Governance", icon: ShieldCheck },
-];
-
-const modules = [
-  { title: "Agent Catalog", description: "Discover approved agents for your team.", icon: Bot },
-  { title: "Execution Monitor", description: "Inspect execution status and results.", icon: Activity },
-  { title: "Teams & Access", description: "Manage team membership and access.", icon: Users },
-  { title: "Governance", description: "Understand platform policies and controls.", icon: ShieldCheck },
-];
+const pages: Record<string, { title: string; description: string; phase: string }> = {
+  "/agents": { title: "Agent Catalog", description: "Discover and explore agents available to your organization.", phase: "MVP 1" },
+  "/executions": { title: "Executions", description: "Monitor agent runs, execution status and outcomes.", phase: "MVP 2" },
+  "/teams": { title: "Teams", description: "Manage organizational teams and their workspace access.", phase: "MVP 1" },
+  "/governance": { title: "Governance", description: "Explore platform standards, policies and security controls.", phase: "MVP 3" },
+  "/settings": { title: "Settings", description: "Manage your workspace preferences and platform configuration.", phase: "MVP 1" },
+};
 
 export default function App() {
-  return <div className="shell">
-    <aside className="sidebar">
-      <div className="brand"><div className="brand-icon"><Boxes size={21}/></div><div><b>Agent Platform</b><small>ENTERPRISE WORKSPACE</small></div></div>
-      <div className="nav-label">WORKSPACE</div>
-      <nav>{nav.map(({label, icon: Icon, active}) => <a href="#" key={label} className={active ? "nav-item active" : "nav-item"}><Icon size={18}/><span>{label}</span></a>)}</nav>
-      <div className="side-status"><i/>Local development</div>
-    </aside>
-    <main className="main">
-      <header className="topbar"><span>Workspace <em>/</em> Overview</span><div className="profile"><i>EA</i>Platform Admin</div></header>
-      <section className="content">
-        <div className="heading"><div><label>PLATFORM OVERVIEW</label><h1>Welcome to your Agent Platform</h1><p>Your governed workspace for discovering and operating enterprise AI agents.</p></div><span className="env"><i/> DEVELOPMENT</span></div>
-        <div className="notice"><div className="notice-icon"><Boxes size={20}/></div><div><b>Foundation initialized</b><p>This is the initial portal shell. Feature screens and live API integrations will be added in subsequent steps.</p></div></div>
-        <div className="section-heading"><h2>Workspace snapshot</h2><span>Demo placeholders</span></div>
-        <div className="metrics">{[["Registered agents","Agent registry not connected"],["Executions today","Execution service not connected"],["Active teams","Team API not connected"],["Policy status","Governance not connected"]].map(([name, detail])=><article className="metric" key={name}><span>{name}</span><strong>—</strong><small>{detail}</small></article>)}</div>
-        <div className="section-heading"><h2>Platform modules</h2><span>Planned for MVP 1</span></div>
-        <div className="modules">{modules.map(({title,description,icon:Icon})=><article className="module" key={title}><div className="module-icon"><Icon size={19}/></div><div><b>{title}</b><p>{description}</p></div><span>Planned</span></article>)}</div>
-      </section>
-    </main>
-  </div>;
+  const [path, setPath] = useState(window.location.pathname);
+
+  const navigate = (nextPath: string) => {
+    window.history.pushState({}, "", nextPath);
+    setPath(nextPath);
+  };
+
+  window.onpopstate = () => setPath(window.location.pathname);
+
+  const page = pages[path];
+
+  return (
+    <AppShell currentPath={path} onNavigate={navigate}>
+      {path === "/" ? <DashboardPage /> : page ? (
+        <PlaceholderPage {...page} />
+      ) : <PlaceholderPage title="Page not found" description="The requested workspace page does not exist." phase="Unavailable" />}
+    </AppShell>
+  );
 }
