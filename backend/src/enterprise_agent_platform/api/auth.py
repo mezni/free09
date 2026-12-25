@@ -1,7 +1,9 @@
 from datetime import UTC
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.security import APIKeyCookie, APIKeyHeader
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -20,6 +22,8 @@ from enterprise_agent_platform.models import User, UserSession
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 settings = get_settings()
+session_cookie_scheme = APIKeyCookie(name=settings.session_cookie_name, auto_error=False)
+csrf_header_scheme = APIKeyHeader(name="X-CSRF-Token", auto_error=False)
 
 
 class LoginRequest(BaseModel):
@@ -42,8 +46,10 @@ def _unauthorized() -> HTTPException:
     )
 
 
-def _get_current_session(request: Request, db: Session) -> tuple[User, UserSession]:
-    raw_token = request.cookies.get(settings.session_cookie_name)
+def _get_current_session(
+    db: Session,
+    raw_token: str | None,
+) -> tuple[User, UserSession]:
     if not raw_token:
         raise _unauthorized()
 
@@ -63,13 +69,13 @@ def _get_current_session(request: Request, db: Session) -> tuple[User, UserSessi
     return user, session
 
 
-def require_csrf(request: Request, session: UserSession) -> None:
+def require_csrf(request: Request, session: UserSession, header_token: str | None = None) -> None:
     cookie_token = request.cookies.get(settings.csrf_cookie_name)
-    header_token = request.headers.get("X-CSRF-Token")
+    resolved_header = header_token or request.headers.get("X-CSRF-Token")
     if (
         not cookie_token
-        or not header_token
-        or cookie_token != header_token
+        or not resolved_header
+        or cookie_token != resolved_header
         or hash_token(cookie_token) != session.csrf_token_hash
     ):
         raise HTTPException(status_code=403, detail="CSRF validation failed")
@@ -79,7 +85,7 @@ def require_csrf(request: Request, session: UserSession) -> None:
 def login(
     payload: LoginRequest,
     response: Response,
-    db: Session = Depends(get_db_session),
+    db: Annotated[Session, Depends(get_db_session)],
 ) -> UserResponse:
     normalized_email = str(payload.email).strip().lower()
     user = db.scalar(select(User).where(User.email == normalized_email))
@@ -130,10 +136,10 @@ def login(
 
 @router.get("/me", response_model=UserResponse)
 def me(
-    request: Request,
-    db: Session = Depends(get_db_session),
+    db: Annotated[Session, Depends(get_db_session)],
+    raw_token: Annotated[str | None, Depends(session_cookie_scheme)],
 ) -> UserResponse:
-    user, _ = _get_current_session(request, db)
+    user, _ = _get_current_session(db, raw_token)
     return UserResponse(
         id=user.id, email=user.email, display_name=user.display_name, is_active=user.is_active
     )
@@ -143,11 +149,13 @@ def me(
 def logout(
     request: Request,
     response: Response,
-    db: Session = Depends(get_db_session),
+    db: Annotated[Session, Depends(get_db_session)],
+    raw_token: Annotated[str | None, Depends(session_cookie_scheme)],
+    csrf_header: Annotated[str | None, Depends(csrf_header_scheme)],
 ) -> Response:
-    user, session = _get_current_session(request, db)
+    user, session = _get_current_session(db, raw_token)
     del user
-    require_csrf(request, session)
+    require_csrf(request, session, csrf_header)
     session.revoked_at = utc_now()
     db.commit()
 

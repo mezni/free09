@@ -7,7 +7,7 @@ from enterprise_agent_platform.core.config import get_settings
 
 _settings = get_settings()
 _engine = create_engine(
-    _settings.database_url.get_secret_value(),
+    _settings.sync_database_url,
     pool_pre_ping=True,
     pool_size=_settings.database_pool_size,
     max_overflow=_settings.database_max_overflow,

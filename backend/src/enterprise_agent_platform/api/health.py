@@ -11,6 +11,11 @@ def liveness() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@router.get("/health", summary="Service health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "api"}
+
+
 @router.get("/health/ready", summary="Application and database readiness")
 def readiness(response: Response) -> dict[str, str]:
     try:

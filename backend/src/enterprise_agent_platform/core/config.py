@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +13,10 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Enterprise Agent Platform API"
-    environment: str = "local"
+    environment: str = Field(
+        default="local", validation_alias=AliasChoices("environment", "app_env")
+    )
+    debug: bool = False
     api_v1_prefix: str = "/api/v1"
     database_url: SecretStr = Field(
         default=SecretStr("postgresql+psycopg://eap:eap-local-only@localhost:5432/eap")
@@ -28,6 +31,22 @@ class Settings(BaseSettings):
     session_ttl_hours: int = 8
     cookie_secure: bool = False
     cookie_samesite: str = "strict"
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
+    @property
+    def sync_database_url(self) -> str:
+        url = self.database_url.get_secret_value()
+        if url.startswith("postgresql+asyncpg://"):
+            return url.replace("postgresql+asyncpg://", "postgresql+psycopg://", 1)
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql+psycopg://", 1)
+        if url.startswith("postgresql://"):
+            return url.replace("postgresql://", "postgresql+psycopg://", 1)
+        return url
 
 
 @lru_cache
