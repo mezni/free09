@@ -1,3 +1,3 @@
-# Enterprise Agent Platform — MVP1-06
+# Enterprise Agent Platform — MVP1-07
 
-Teams & Administration UI. See `docs/MVP-1-06-TEAMS-ADMINISTRATION-UI.md` for integration, security boundaries, backend contract, and validation.
+Additive backend persistence foundation. Read `docs/MVP-1-07-BACKEND-POSTGRESQL.md` before integrating. Merge dependencies into the existing backend project; do not blindly replace the current application entry point or Compose configuration.
