@@ -1,7 +1,14 @@
+import sys
 from logging.config import fileConfig
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+# Allow `alembic ...` from backend/ without requiring an editable install.
+_SRC = Path(__file__).resolve().parents[1] / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 
 from enterprise_agent_platform import models  # noqa: F401 — register model metadata
 from enterprise_agent_platform.core.config import get_settings
